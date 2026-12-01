@@ -89,10 +89,11 @@
       { id: 'T1', label: 'Free slot · Nov 25 at 12:00 · 60 min', start: '2026-11-25T12:00', duration: 60, blocked: false, expected: 'Available' },
       { id: 'T2', label: 'Overlap · Nov 25 at 09:30 · 60 min', start: '2026-11-25T09:30', duration: 60, blocked: false, expected: 'Unavailable' },
       { id: 'T3', label: 'Room blocked · Nov 25 at 12:30 · 60 min', start: '2026-11-25T12:30', duration: 60, blocked: true, expected: 'Unavailable' },
-      { id: 'T4', label: 'Zero duration · Nov 25 at 12:00', start: '2026-11-25T12:00', duration: 0, blocked: false, expected: 'Validation error' },
-      { id: 'T5', label: '121 minutes · Nov 25 at 12:00', start: '2026-11-25T12:00', duration: 121, blocked: false, expected: 'Validation error' },
+      { id: 'T4', label: 'Zero duration · Nov 25 at 12:00', start: '2026-11-25T12:00', duration: 0, blocked: false, expected: 'Validation error', expectedReason: 'Duration must be at least 1 minute. You entered 0 minutes.' },
+      { id: 'T5', label: '121 minutes · Nov 25 at 12:00', start: '2026-11-25T12:00', duration: 121, blocked: false, expected: 'Validation error', expectedReason: 'Maximum duration is 120 minutes. You entered 121 minutes.' },
       { id: 'T6', label: 'Past start · Nov 24 at 09:00', start: '2026-11-24T09:00', duration: 60, blocked: false, expected: 'Validation error' },
       { id: 'T7', label: 'Adjacent slot · Nov 25 at 10:00 · 60 min', start: '2026-11-25T10:00', duration: 60, blocked: false, expected: 'Available' },
+      { id: 'T9', label: 'Maximum valid duration · Nov 25 at 12:00 · 120 min', start: '2026-11-25T12:00', duration: 120, blocked: false, expected: 'Available' },
       { id: 'T8', label: 'Booking data after all checks', unchanged: true, expected: 'Unchanged' },
     ]);
 
@@ -105,9 +106,16 @@
       const startMs = instant(start);
       if (!Number.isFinite(startMs)) return { status: 'Validation error', reason: 'Enter a valid start date and time.' };
       if (startMs <= now) return { status: 'Validation error', reason: 'Start time must be in the future.' };
-      const minutes = Number(duration);
-      if (!Number.isInteger(minutes) || minutes < 1 || minutes > 120) {
-        return { status: 'Validation error', reason: 'Duration must be a whole number from 1 to 120 minutes.' };
+      const rawDuration = String(duration ?? '').trim();
+      const minutes = Number(rawDuration);
+      if (!rawDuration || !Number.isInteger(minutes)) {
+        return { status: 'Validation error', reason: 'Enter a whole number from 1 to 120 minutes.' };
+      }
+      if (minutes < 1) {
+        return { status: 'Validation error', reason: `Duration must be at least 1 minute. You entered ${minutes} minutes.` };
+      }
+      if (minutes > 120) {
+        return { status: 'Validation error', reason: `Maximum duration is 120 minutes. You entered ${minutes} minutes.` };
       }
       if (blocked) return { status: 'Unavailable', reason: 'The room is marked blocked.' };
 
@@ -193,7 +201,7 @@
       const notes = lowCode
         ? [
             'Re-enter the decision rules as expressions in a selected low-code platform.',
-            'Run all eight acceptance cases independently inside that platform.',
+            'Run all nine acceptance cases independently inside that platform.',
             'Connect a data source only after reviewing its permissions and sharing settings.',
             'Check deployment, access control, export behavior, and cost for the chosen service.',
           ]
@@ -220,7 +228,7 @@
       const startLabel = element('label', '', 'Start date and time');
       startLabel.htmlFor = `${prefix}-start`;
       const startInput = element('input');
-      startInput.type = 'datetime-local'; startInput.id = `${prefix}-start`; startInput.value = '2026-11-25T12:00';
+      startInput.type = 'datetime-local'; startInput.id = `${prefix}-start`; startInput.value = '2026-12-02T12:00';
       startField.append(startLabel, startInput);
 
       const durationField = element('div', 'field');
@@ -243,7 +251,7 @@
       const actions = element('div', 'actions');
       const checkButton = element('button', '', 'Check availability');
       checkButton.type = 'button';
-      const runButton = element('button', 'secondary', 'Run all 8 acceptance tests');
+      const runButton = element('button', 'secondary', 'Run all 9 acceptance tests');
       runButton.type = 'button';
       actions.append(checkButton, runButton);
       formCard.appendChild(actions);
@@ -263,7 +271,7 @@
 
       const testsCard = element('article', 'card');
       testsCard.appendChild(element('h2', '', 'Acceptance tests'));
-      testsCard.appendChild(element('p', 'muted', 'Eight repeatable cases use the fixed test clock; the booking list is checked before and after the run.'));
+      testsCard.appendChild(element('p', 'muted', 'Nine repeatable cases use the fixed test clock; the booking list is checked before and after the run.'));
       const { tbody } = addTable(testsCard, ['ID', 'Case', 'Expected', 'Observed', 'Result'], [], `${prefix}-tests`);
       const summary = element('p', 'summary', 'Tests have not been run yet.');
       testsCard.appendChild(summary);
@@ -280,13 +288,14 @@
         tbody.replaceChildren();
         for (const test of TESTS) {
           const outcome = test.unchanged ? { status: JSON.stringify(BOOKINGS) === before ? 'Unchanged' : 'Changed', reason: 'Booking data is read-only.' } : checkAvailability(test.start, test.duration, test.blocked, TEST_NOW);
-          const success = outcome.status === test.expected;
+          const success = outcome.status === test.expected && (!test.expectedReason || outcome.reason === test.expectedReason);
           if (success) passed += 1;
           const row = element('tr');
-          for (const value of [test.id, test.label, test.expected, outcome.status, success ? 'PASS' : 'FAIL']) row.appendChild(element('td', '', value));
+          const observed = test.expectedReason ? `${outcome.status}: ${outcome.reason}` : outcome.status;
+          for (const value of [test.id, test.label, test.expected, observed, success ? 'PASS' : 'FAIL']) row.appendChild(element('td', '', value));
           tbody.appendChild(row);
         }
-        summary.textContent = `Acceptance result: ${passed}/8 passed.`;
+        summary.textContent = `Acceptance result: ${passed}/9 passed.`;
       });
     }
 
