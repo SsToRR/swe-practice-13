@@ -20,7 +20,7 @@ Open http://localhost:8080 and select Run all 9 acceptance tests. No package ins
 
 - Shared team report: docs/practice13-team-report.pdf and editable docs/practice13-team-report.docx
 - Acceptance results: evidence/browser-acceptance-results.md
-- GitHub review screenshots: evidence/github-review-merged.png and evidence/github-issues-status.png
+- GitHub screenshots: evidence/github-review-merged.png, evidence/github-issues-status.png, evidence/pr3-merged-summary.png, and evidence/pr3-acceptance-diff.png
 - AI review: docs/ai-review.md
 - Bounded background-agent task: docs/background-agent-task.md
 
