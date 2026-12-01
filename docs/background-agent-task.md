@@ -31,4 +31,4 @@ Return the branch name, diff, test command and complete observed output, any fai
 
 ## Human approval and rollback
 
-Salamat Nurila must independently inspect the diff, verify the findings, and approve before merge. If any required check fails or the change causes a regression, leave the pull request open and record the blocker. Roll back by closing the pull request and reverting the feature commit after human review.
+Nurila Salamat must independently inspect the diff, verify the findings, and approve before merge. If any required check fails or the change causes a regression, leave the pull request open and record the blocker. Roll back by closing the pull request and reverting the feature commit after human review.

@@ -12,4 +12,4 @@
 
 **Independent verification:** opened the before and after pages in headless Chrome, submitted a 121-minute request with a future start, and ran the in-page acceptance suite. Observed `9/9 passed`, the expected before/after messages, and no browser page errors.
 
-This simulated AI review does not replace Salamat Nurila's independent human review. She posted two comments on PR #3 before it was merged. GitHub's review-list endpoint returned no formal `APPROVED` event; do not report a formal review submission unless the repository shows one.
+This simulated AI review does not replace Nurila Salamat's independent human review. She posted two comments on PR #3 before it was merged. GitHub's review-list endpoint returned no formal `APPROVED` event; do not report a formal review submission unless the repository shows one.
