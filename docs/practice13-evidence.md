@@ -31,6 +31,13 @@ Nurila (SNurila) posted two substantive comments on PR #3, checking the 121-minu
 
 The original PR description and this evidence file had stale pre-merge wording after the merge. We corrected the wording afterward. That correction documents the actual history and does not change the original merge sequence.
 
+## Additional GitHub screenshots
+
+- evidence/pr3-merged-summary.png records PR #3 as merged and shows the change summary.
+- evidence/pr3-acceptance-diff.png shows the nine acceptance cases in the PR diff, including the 0-, 120-, and 121-minute boundaries and unchanged bookings.
+
+Both screenshots are included in the shared team report.
+
 ## Simulated AI review
 
 Security, performance, and test-focused read-only passes found no actionable issue. File/line evidence, severity and classification are recorded in ai-review.md. This simulated AI review did not replace the independent human review.
