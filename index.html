@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Smart Campus Room Availability Checker</title>
+  <style>
+    :root { color-scheme: light; --ink: #111; --paper: #fff; --soft: #f1f1f1; --line: #555; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 Arial, sans-serif; }
+    .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+    header { border-bottom: 2px solid var(--ink); margin-bottom: 22px; padding-bottom: 18px; }
+    h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; margin: 8px 0; }
+    h2 { font-size: 22px; margin: 0 0 12px; }
+    h3 { font-size: 18px; margin: 0 0 8px; }
+    p { margin: 0 0 12px; }
+    .eyebrow { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+    .muted { color: #333; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 12px; }
+    button { font: inherit; cursor: pointer; border: 1px solid var(--ink); border-radius: 0; padding: 9px 14px; background: var(--ink); color: var(--paper); }
+    button.secondary, .tab[aria-selected="false"] { background: var(--paper); color: var(--ink); }
+    button:focus-visible, input:focus-visible, .tab:focus-visible { outline: 3px solid #555; outline-offset: 2px; }
+    .tab[aria-selected="true"] { font-weight: 700; }
+    .notice { border: 1px solid var(--ink); background: var(--soft); padding: 12px 14px; margin: 12px 0 20px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card { border: 1px solid var(--ink); padding: 18px; margin: 0 0 18px; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-weight: 700; }
+    input { width: 100%; min-height: 42px; padding: 8px; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: inherit; }
+    input[type="checkbox"] { width: 20px; min-height: 20px; accent-color: var(--ink); }
+    .toggle { display: flex; align-items: center; gap: 9px; min-height: 42px; }
+    .toggle label { font-weight: 400; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .result { border: 2px solid var(--ink); min-height: 76px; padding: 12px; margin-top: 14px; }
+    .result strong { font-size: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid var(--ink); padding: 8px; text-align: left; vertical-align: top; }
+    th { color: var(--paper); background: var(--ink); }
+    tbody tr:nth-child(even) { background: var(--soft); }
+    .table-wrap { overflow-x: auto; }
+    .summary { font-weight: 700; margin-top: 10px; }
+    .flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .step { border: 1px solid var(--ink); padding: 12px; min-height: 120px; }
+    .step-number { display: block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .step-value { border: 1px dashed var(--line); padding: 6px; margin-top: 8px; font-size: 13px; }
+    .notes { padding-left: 20px; margin: 0; }
+    .notes li { margin: 6px 0; }
+    footer { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--ink); font-size: 13px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) {
+      .grid, .field-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .flow { grid-template-columns: 1fr; }
+      .step { min-height: auto; }
+      .wrap { width: min(100% - 24px, 1120px); padding-top: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">Software Engineering · Class Prototype</div>
+      <h1>Smart Campus Room Availability Checker</h1>
+      <p class="muted">Fictional Software Engineering Lab, Room SE-101. This client-side prototype checks a fixed schedule; it cannot reserve a room.</p>
+      <nav class="tabs" role="tablist" aria-label="Implementation view">
+        <button class="tab" id="tab-code" type="button" role="tab" aria-controls="view-code" aria-selected="true">Code-based</button>
+        <button class="tab secondary" id="tab-lowcode" type="button" role="tab" aria-controls="view-lowcode" aria-selected="false">Low-code simulation</button>
+      </nav>
+      <div class="notice"><strong>Prototype scope:</strong> fictional bookings only; no login, backend, persistence, or personal information.</div>
+    </header>
+
+    <section id="view-code" role="tabpanel" aria-labelledby="tab-code"></section>
+    <section id="view-lowcode" role="tabpanel" aria-labelledby="tab-lowcode" hidden></section>
+
+    <footer>Software Engineering Practice 12 · Static HTML, CSS and JavaScript · All schedule data is fictional.</footer>
+  </main>
+
+  <script type="module">
+    const ROOM = Object.freeze({ id: 'SE-101', name: 'Software Engineering Lab' });
+    const BOOKINGS = Object.freeze([
+      Object.freeze({ id: 'B-01', date: '2026-11-25', start: '09:00', end: '10:00' }),
+      Object.freeze({ id: 'B-02', date: '2026-11-25', start: '11:00', end: '12:00' }),
+    ]);
+    const TEST_NOW = new Date('2026-11-24T10:00:00').getTime();
+    const TESTS = Object.freeze([
+      { id: 'T1', label: 'Free slot · Nov 25 at 12:00 · 60 min', start: '2026-11-25T12:00', duration: 60, blocked: false, expected: 'Available' },
+      { id: 'T2', label: 'Overlap · Nov 25 at 09:30 · 60 min', start: '2026-11-25T09:30', duration: 60, blocked: false, expected: 'Unavailable' },
+      { id: 'T3', label: 'Room blocked · Nov 25 at 12:30 · 60 min', start: '2026-11-25T12:30', duration: 60, blocked: true, expected: 'Unavailable' },
+      { id: 'T4', label: 'Zero duration · Nov 25 at 12:00', start: '2026-11-25T12:00', duration: 0, blocked: false, expected: 'Validation error' },
+      { id: 'T5', label: '121 minutes · Nov 25 at 12:00', start: '2026-11-25T12:00', duration: 121, blocked: false, expected: 'Validation error' },
+      { id: 'T6', label: 'Past start · Nov 24 at 09:00', start: '2026-11-24T09:00', duration: 60, blocked: false, expected: 'Validation error' },
+      { id: 'T7', label: 'Adjacent slot · Nov 25 at 10:00 · 60 min', start: '2026-11-25T10:00', duration: 60, blocked: false, expected: 'Available' },
+      { id: 'T8', label: 'Booking data after all checks', unchanged: true, expected: 'Unchanged' },
+    ]);
+
+    function instant(value) {
+      if (!value) return NaN;
+      return new Date(value).getTime();
+    }
+
+    function checkAvailability(start, duration, blocked, now = Date.now()) {
+      const startMs = instant(start);
+      if (!Number.isFinite(startMs)) return { status: 'Validation error', reason: 'Enter a valid start date and time.' };
+      if (startMs <= now) return { status: 'Validation error', reason: 'Start time must be in the future.' };
+      const minutes = Number(duration);
+      if (!Number.isInteger(minutes) || minutes < 1 || minutes > 120) {
+        return { status: 'Validation error', reason: 'Duration must be a whole number from 1 to 120 minutes.' };
+      }
+      if (blocked) return { status: 'Unavailable', reason: 'The room is marked blocked.' };
+
+      const requestedEnd = startMs + minutes * 60_000;
+      const requested = new Date(startMs);
+      const date = `${requested.getFullYear()}-${String(requested.getMonth() + 1).padStart(2, '0')}-${String(requested.getDate()).padStart(2, '0')}`;
+      const conflict = BOOKINGS.find((booking) => {
+        if (booking.date !== date) return false;
+        const bookingStart = instant(`${booking.date}T${booking.start}`);
+        const bookingEnd = instant(`${booking.date}T${booking.end}`);
+        return startMs < bookingEnd && requestedEnd > bookingStart;
+      });
+      if (conflict) return { status: 'Unavailable', reason: `The requested interval overlaps booking ${conflict.id} (${conflict.start}–${conflict.end}).` };
+      return { status: 'Available', reason: 'No existing booking overlaps this interval.' };
+    }
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function addTable(parent, headers, rows, id) {
+      const wrap = element('div', 'table-wrap');
+      const table = element('table');
+      if (id) table.id = id;
+      const thead = element('thead');
+      const headRow = element('tr');
+      for (const heading of headers) headRow.appendChild(element('th', '', heading));
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+      const tbody = element('tbody');
+      for (const values of rows) {
+        const row = element('tr');
+        for (const value of values) row.appendChild(element('td', '', value));
+        tbody.appendChild(row);
+      }
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      parent.appendChild(wrap);
+      return { table, tbody };
+    }
+
+    function renderBookings(parent) {
+      const card = element('article', 'card');
+      card.appendChild(element('h2', '', 'Read-only baseline bookings'));
+      card.appendChild(element('p', 'muted', 'Bookings on 25 November 2026 for the fictional SE-101 room.'));
+      addTable(card, ['Booking', 'Start', 'End'], BOOKINGS.map((booking) => [booking.id, booking.start, booking.end]));
+      parent.appendChild(card);
+    }
+
+    function renderWorkflow(parent) {
+      const card = element('article', 'card');
+      card.appendChild(element('h2', '', 'Visual workflow simulation'));
+      card.appendChild(element('p', 'muted', 'These cards illustrate the decision flow; they are not editable controls from a commercial low-code builder.'));
+      const flow = element('div', 'flow');
+      const steps = [
+        ['Step 1', 'Validate input', 'Valid future time; whole-minute duration from 1 to 120.'],
+        ['Step 2', 'Check room status', 'A blocked room returns Unavailable.'],
+        ['Step 3', 'Check interval overlap', 'Use half-open intervals: start < booking end and end > booking start.'],
+        ['Step 4', 'Map result', 'Return Available, Unavailable, or a clear validation error.'],
+        ['Step 5', 'Keep bookings unchanged', 'Read fixed fictional data; do not write to a reservation system.'],
+      ];
+      for (const [number, title, description] of steps) {
+        const step = element('div', 'step');
+        step.appendChild(element('span', 'step-number', number));
+        step.appendChild(element('h3', '', title));
+        step.appendChild(element('p', 'muted', description));
+        step.appendChild(element('div', 'step-value', 'Configuration concept'));
+        flow.appendChild(step);
+      }
+      card.appendChild(flow);
+      parent.appendChild(card);
+      const notice = element('div', 'notice');
+      notice.innerHTML = '<strong>Simulation only:</strong> not built in Appsmith, Budibase, TeleportHQ, or Power Apps. Do not treat this view as a deployed low-code platform.';
+      parent.appendChild(notice);
+    }
+
+    function renderNotes(parent, lowCode) {
+      const card = element('article', 'card');
+      card.appendChild(element('h2', '', lowCode ? 'What needs real builder validation' : 'Implementation and security notes'));
+      const notes = lowCode
+        ? [
+            'Re-enter the decision rules as expressions in a selected low-code platform.',
+            'Run all eight acceptance cases independently inside that platform.',
+            'Connect a data source only after reviewing its permissions and sharing settings.',
+            'Check deployment, access control, export behavior, and cost for the chosen service.',
+          ]
+        : [
+            'The availability decision is a pure function separate from the page rendering.',
+            'Intervals use [start, end), so a slot touching a booking boundary is available.',
+            'Dynamic content is inserted as text nodes; no user input is interpreted as markup.',
+            'No login, backend, database, external package, API key, connector, or booking mutation is used.',
+          ];
+      const list = element('ul', 'notes');
+      for (const note of notes) list.appendChild(element('li', '', note));
+      card.appendChild(list);
+      parent.appendChild(card);
+    }
+
+    function renderView(root, prefix, lowCode = false) {
+      if (lowCode) renderWorkflow(root);
+      const columns = element('div', 'grid');
+      const formCard = element('article', 'card');
+      formCard.appendChild(element('h2', '', 'Check a time slot'));
+      const fields = element('div', 'field-grid');
+
+      const startField = element('div', 'field full');
+      const startLabel = element('label', '', 'Start date and time');
+      startLabel.htmlFor = `${prefix}-start`;
+      const startInput = element('input');
+      startInput.type = 'datetime-local'; startInput.id = `${prefix}-start`; startInput.value = '2026-11-25T12:00';
+      startField.append(startLabel, startInput);
+
+      const durationField = element('div', 'field');
+      const durationLabel = element('label', '', 'Duration (minutes)');
+      durationLabel.htmlFor = `${prefix}-duration`;
+      const durationInput = element('input');
+      durationInput.type = 'number'; durationInput.min = '1'; durationInput.max = '120'; durationInput.step = '1'; durationInput.value = '60'; durationInput.id = `${prefix}-duration`;
+      durationField.append(durationLabel, durationInput);
+
+      const blockedField = element('div', 'field');
+      blockedField.appendChild(element('span', '', 'Room status'));
+      const toggle = element('div', 'toggle');
+      const blockedInput = element('input'); blockedInput.type = 'checkbox'; blockedInput.id = `${prefix}-blocked`;
+      const blockedLabel = element('label', '', 'Room is blocked'); blockedLabel.htmlFor = blockedInput.id;
+      toggle.append(blockedInput, blockedLabel);
+      blockedField.appendChild(toggle);
+      fields.append(startField, durationField, blockedField);
+      formCard.appendChild(fields);
+
+      const actions = element('div', 'actions');
+      const checkButton = element('button', '', 'Check availability');
+      checkButton.type = 'button';
+      const runButton = element('button', 'secondary', 'Run all 8 acceptance tests');
+      runButton.type = 'button';
+      actions.append(checkButton, runButton);
+      formCard.appendChild(actions);
+      const result = element('div', 'result');
+      result.setAttribute('aria-live', 'polite');
+      result.append(element('strong', '', 'Ready'), element('p', 'muted', 'Choose a start time and duration.'));
+      formCard.appendChild(result);
+      columns.appendChild(formCard);
+
+      const dataCard = element('article', 'card');
+      dataCard.appendChild(element('h2', '', 'Room and schedule'));
+      dataCard.appendChild(element('p', '', `${ROOM.name} (${ROOM.id})`));
+      dataCard.appendChild(element('p', 'muted', 'Test reference time: 24 November 2026 at 10:00.'));
+      addTable(dataCard, ['Booking', 'Start', 'End'], BOOKINGS.map((booking) => [booking.id, `${booking.date} ${booking.start}`, `${booking.date} ${booking.end}`]));
+      columns.appendChild(dataCard);
+      root.appendChild(columns);
+
+      const testsCard = element('article', 'card');
+      testsCard.appendChild(element('h2', '', 'Acceptance tests'));
+      testsCard.appendChild(element('p', 'muted', 'Eight repeatable cases use the fixed test clock; the booking list is checked before and after the run.'));
+      const { tbody } = addTable(testsCard, ['ID', 'Case', 'Expected', 'Observed', 'Result'], [], `${prefix}-tests`);
+      const summary = element('p', 'summary', 'Tests have not been run yet.');
+      testsCard.appendChild(summary);
+      root.appendChild(testsCard);
+      renderNotes(root, lowCode);
+
+      checkButton.addEventListener('click', () => {
+        const outcome = checkAvailability(startInput.value, durationInput.value, blockedInput.checked);
+        result.replaceChildren(element('strong', '', outcome.status), element('p', 'muted', outcome.reason));
+      });
+      runButton.addEventListener('click', () => {
+        const before = JSON.stringify(BOOKINGS);
+        let passed = 0;
+        tbody.replaceChildren();
+        for (const test of TESTS) {
+          const outcome = test.unchanged ? { status: JSON.stringify(BOOKINGS) === before ? 'Unchanged' : 'Changed', reason: 'Booking data is read-only.' } : checkAvailability(test.start, test.duration, test.blocked, TEST_NOW);
+          const success = outcome.status === test.expected;
+          if (success) passed += 1;
+          const row = element('tr');
+          for (const value of [test.id, test.label, test.expected, outcome.status, success ? 'PASS' : 'FAIL']) row.appendChild(element('td', '', value));
+          tbody.appendChild(row);
+        }
+        summary.textContent = `Acceptance result: ${passed}/8 passed.`;
+      });
+    }
+
+    renderView(document.getElementById('view-code'), 'code');
+    renderView(document.getElementById('view-lowcode'), 'lowcode', true);
+
+    const codeTab = document.getElementById('tab-code');
+    const lowCodeTab = document.getElementById('tab-lowcode');
+    const codeView = document.getElementById('view-code');
+    const lowCodeView = document.getElementById('view-lowcode');
+    function selectView(lowCode) {
+      codeTab.setAttribute('aria-selected', String(!lowCode));
+      lowCodeTab.setAttribute('aria-selected', String(lowCode));
+      codeView.hidden = lowCode;
+      lowCodeView.hidden = !lowCode;
+      (lowCode ? lowCodeTab : codeTab).focus();
+    }
+    codeTab.addEventListener('click', () => selectView(false));
+    lowCodeTab.addEventListener('click', () => selectView(true));
+    for (const tab of [codeTab, lowCodeTab]) {
+      tab.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          selectView(event.key === 'ArrowRight' ? tab === codeTab : tab === lowCodeTab);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
