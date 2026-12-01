@@ -27,7 +27,7 @@ The published Bolt demo is https://smart-campus-room-ch-1wck.bolt.host. Its code
 
 ## Human review and merge
 
-Nurila Salamat (SNurila) posted two substantive comments on PR #3, checking the 121-minute message and boundary/data-preservation evidence. GitHub's review-submission list has no formal APPROVED event. PR #3 was merged without a recorded formal approval, so the pre-merge approval gate was missed. We report this as a process deviation; the comments do not count as approval.
+Nurila (SNurila) posted two substantive comments on PR #3, checking the 121-minute message and boundary/data-preservation evidence. GitHub's review-submission list has no formal APPROVED event. PR #3 was merged without a recorded formal approval, so the pre-merge approval gate was missed. We report this as a process deviation; the comments do not count as approval.
 
 The original PR description and this evidence file had stale pre-merge wording after the merge. We corrected the wording afterward. That correction documents the actual history and does not change the original merge sequence.
 
