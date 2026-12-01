@@ -4,27 +4,32 @@ A static, client-side reference implementation of the fictional SE-101 availabil
 
 ## Run locally
 
-The page uses an inline JavaScript module. Serve the repository over HTTP:
+Serve this folder over HTTP:
 
-```sh
-python3 -m http.server 8080
-```
+    python3 -m http.server 8080
 
-Open <http://localhost:8080> and select **Run all 9 acceptance tests**. No package installation is required.
+Open http://localhost:8080 and select Run all 9 acceptance tests. No package installation is required.
+
+## Published demo and source export
+
+- Published Bolt demo: https://smart-campus-room-ch-1wck.bolt.host
+- Uncompressed Bolt source export: bolt-export/
+- Generated dist output and Bolt-internal metadata are excluded. No ZIP is used.
+
+## Submission materials
+
+- Shared team report: docs/practice13-team-report.pdf and editable docs/practice13-team-report.docx
+- Acceptance results: evidence/browser-acceptance-results.md
+- GitHub review screenshots: evidence/github-review-merged.png and evidence/github-issues-status.png
+- AI review: docs/ai-review.md
+- Bounded background-agent task: docs/background-agent-task.md
 
 ## Change in this practice
 
-Requests above 120 minutes remain invalid. The checker now states the 120-minute maximum and echoes the entered duration; for example, a 121-minute request returns: `Maximum duration is 120 minutes. You entered 121 minutes.` A regression case checks the exact message, and a separate case confirms that 120 minutes is still valid. Booking decisions and fictional booking data are unchanged.
-
-## Views
-
-- **Code-based** shows the form, read-only booking list, decision rules, and test runner.
-- **Low-code simulation** presents the same workflow as configuration cards. It is not an application built in an external low-code platform.
-
-Both views share the same client-side rule function. Tests use a fixed clock of 24 November 2026 at 10:00 so the past-start case is repeatable. The live form uses the browser's current time.
+Requests above 120 minutes remain invalid. The checker now states the 120-minute maximum and echoes the duration entered. The regression suite checks the exact 121-minute message, the 0- and 120-minute boundaries, and the unchanged booking data.
 
 ## Prototype limits
 
 All booking data is fictional and fixed in memory. The page has no backend, account flow, external dependencies, network calls, persistence, or production reservation feature. Do not enter personal or real booking data.
 
-Acceptance criteria and cases are listed in [`docs/acceptance-criteria.md`](docs/acceptance-criteria.md).
+Acceptance criteria and cases are listed in docs/acceptance-criteria.md.
