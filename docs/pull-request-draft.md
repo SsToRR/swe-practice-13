@@ -26,7 +26,7 @@ README.md, docs/acceptance-criteria.md, docs/practice13-evidence.md, evidence/br
 
 ## Review record
 
-Salamat Nurila (SNurila) posted two substantive comments. GitHub's review-submission list has no formal APPROVED event. The PR was merged without a recorded formal approval, so the pre-merge approval gate was missed. The PR description was corrected after merge to remove stale wording and state the actual review history.
+Nurila (SNurila) posted two substantive comments. GitHub's review-submission list has no formal APPROVED event. The PR was merged without a recorded formal approval, so the pre-merge approval gate was missed. The PR description was corrected after merge to remove stale wording and state the actual review history.
 
 ## Linked issues
 
